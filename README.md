@@ -17,6 +17,7 @@ import 'package:is_documents_module/is_documents_module.dart';
 
 final report = WordDocument.read(bytes); // throws FormatException, saying why
 print(report.text);
+print(report.part(DocumentPartHandle.parse('c1')!)); // the comment its text calls c1
 ```
 
 ## Types
@@ -25,7 +26,9 @@ print(report.text);
   sealed, so a format in another package can implement it; a module that
   reads prose accepts `HasText`, not a file format.
 - `WordDocument implements HasText`: a `.docx`, read with
-  `WordDocument.read(bytes)`.
+  `WordDocument.read(bytes)`. `part(handle)` gives back one part its text
+  leaves a hole for, as a `DocumentPart`, or null when the text gave out no
+  such handle.
 
 ## What a Word document's text is
 
@@ -55,8 +58,25 @@ reader knows something is there rather than reading past a gap. Each is
 numbered by kind in reading order (`c1`, `c2`, `d1`), as a handle for a
 tool that reads that part. A handle is a `DocumentPartHandle` from
 [is_document_part_vocabulary](https://pub.dev/packages/is_document_part_vocabulary),
-which fixes its spelling. A reader of one part has to count in this
-reading order too.
+which fixes its spelling.
+
+## One part, by its handle
+
+`part(handle)` reads the part back from the same reading that gave the
+text its handles, so `c1` names the same comment in both; nothing counts
+twice. What each kind gives:
+
+| Part | What `part` gives |
+| --- | --- |
+| A comment | author, initials, its words, the text it is anchored to (none for a comment on a point), the time (Word's UTC one when it kept one, else its time with no zone), whether it is done, and the comment it replies to. A reply is a comment of its own, with its own handle |
+| A tracked insertion or deletion | author, time, the text put in or taken out |
+| An equation | the `m:oMath` element as stored |
+| An embedded image | its bytes unconverted, its media type from `[Content_Types].xml`, alt text and title |
+| A linked image | where it is, with no bytes |
+| A chart | its chart part's XML, which holds the type, title, and the series' cached values |
+
+Null too when the file lacks what the part is made from, such as an image
+whose relationship points at no part.
 
 Left out entirely: hidden text, field instructions, a table of contents (it
 only repeats the headings), formatting, and the fallback copy Word stores of

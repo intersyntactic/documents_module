@@ -8,6 +8,10 @@ import 'word_xml.dart';
 /// One block of the text: a paragraph, a heading, a list item or a table.
 typedef _Block = ({String text, bool listItem});
 
+/// The element a handle names, and the name of the part it is in, whose
+/// relationships say where an image's or chart's own part is.
+typedef FoundPart = ({XmlElement element, String source});
+
 /// A field being read: its instruction, such as `PAGE` or `TOC \o "1-3"`,
 /// then the result Word shows for it.
 final class _Field {
@@ -112,12 +116,25 @@ final class WordText {
     null => _headersAndFooters[part] ?? 0,
   };
 
-  /// The handle of the next part of [kind] in reading order, such as `c2`.
-  DocumentPartHandle _next(DocumentPartKind kind) =>
-      _lastHandles[kind] = switch (_lastHandles[kind]) {
-        final last? => last.next,
-        null => DocumentPartHandle.first(kind),
-      };
+  /// The handle of the next part of [kind] in reading order, such as `c2`,
+  /// kept with [element], the part it names, so the handle reads back.
+  DocumentPartHandle _next(DocumentPartKind kind, XmlElement element) {
+    final handle = _lastHandles[kind] = switch (_lastHandles[kind]) {
+      final last? => last.next,
+      null => DocumentPartHandle.first(kind),
+    };
+    _found[handle] = (element: element, source: _source);
+    return handle;
+  }
+
+  final _found = <DocumentPartHandle, FoundPart>{};
+
+  /// The name of the part being read, such as `word/document.xml`.
+  String _source = '';
+
+  /// Each handle the text gave out, with the element it names and the part
+  /// that element is in.
+  Map<DocumentPartHandle, FoundPart> get found => Map.unmodifiable(_found);
 
   static String _by(String? author) =>
       author == null || author.isEmpty ? '' : ' by $author';
@@ -144,10 +161,13 @@ final class WordText {
   }
 
   /// Read before [notes], which numbers the notes from the references here.
-  String body(XmlElement body) {
+  /// [source] is the name of the part [body] is in.
+  String body(XmlElement body, String source) {
+    _source = source;
     _fields.clear();
     _headersAndFooters.clear();
     _lastHandles.clear();
+    _found.clear();
     _footnoteNumbers.clear();
     _endnoteNumbers.clear();
     for (final (part, reference) in [
@@ -168,8 +188,10 @@ final class WordText {
   /// Each note in [notes] (`footnotes.xml` or `endnotes.xml`) as
   /// `[^<marker><number>]: <text>`, one to a line, in number order. Word's
   /// separators, which have a `w:type`, and notes the body never refers to
-  /// are left out, as Word shows neither.
-  String notes(XmlDocument notes, WordNote kind) {
+  /// are left out, as Word shows neither. [source] is the name of the part
+  /// [notes] is.
+  String notes(XmlDocument notes, WordNote kind, String source) {
+    _source = source;
     final texts = <String, String>{};
     for (final note in notes.rootElement.childElements) {
       if (!note.isWord || note.wordAttribute('type') != null) continue;
@@ -327,31 +349,31 @@ final class WordText {
           _inline(child, inserted, inside);
         }
         if (inserted.isNotEmpty) {
-          final handle = _next(.insertion);
+          final handle = _next(.insertion, e);
           words.write(
             '[inserted $handle${_by(e.wordAttribute('author'))}: $inserted]',
           );
         }
       case WordRole.deleted:
         if (_visible) {
-          final handle = _next(.deletion);
+          final handle = _next(.deletion, e);
           words.write('[deleted $handle${_by(e.wordAttribute('author'))}]');
         }
       case WordRole.commentReference:
         if (_visible) {
-          final handle = _next(.comment);
+          final handle = _next(.comment, e);
           final author = commentAuthors[e.wordAttribute('id')];
           words.write('[comment $handle${_by(author)}]');
         }
       case WordRole.equation:
-        if (_visible) words.write('[equation ${_next(.equation)}]');
+        if (_visible) words.write('[equation ${_next(.equation, e)}]');
       case WordRole.drawing:
         final shows = e.descendantNamed('graphicData')?.getAttribute('uri');
         final alt = e.descendantNamed('docPr')?.getAttribute('descr')?.trim();
         switch (shows) {
           case final uri? when uri.endsWith('/picture'):
             if (_visible) {
-              final handle = _next(.image);
+              final handle = _next(.image, e);
               words.write(
                 alt == null || alt.isEmpty
                     ? '[image $handle]'
@@ -359,7 +381,7 @@ final class WordText {
               );
             }
           case final uri? when uri.endsWith('/chart'):
-            if (_visible) words.write('[chart ${_next(.chart)}]');
+            if (_visible) words.write('[chart ${_next(.chart, e)}]');
           default:
             // A shape or text box: read for the words it holds.
             children();
