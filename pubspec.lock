@@ -53,10 +53,10 @@ packages:
     dependency: transitive
     description:
       name: checked_json
-      sha256: f945a6154f5737707c35f901dd37a7c5d3bc8a8a4dc2104f55abb68745b84a77
+      sha256: cf9454ce33ac6f9c2c00162bd7542692cad1828bb81a6446e1840aed6bea62f2
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.0"
+    version: "0.4.2"
   cli_config:
     dependency: transitive
     description:
@@ -189,10 +189,10 @@ packages:
     dependency: "direct main"
     description:
       name: is_document_part_vocabulary
-      sha256: "2cb7a7d23a70f97056a78d12deffc368fd52dad4757c2e2e724d875b67e119fc"
+      sha256: "78a4a0c5ae12fde744acb696f17c8f5cfdd4df1d7f8a1b114e1aca863635947d"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0"
+    version: "0.2.0"
   is_file_request_vocabulary:
     dependency: "direct dev"
     description:
