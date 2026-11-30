@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
 - `HasText`: a document whose words can be read as one string.
 - `WordDocument.read(bytes)`: a `.docx`'s text as a person reading it sees
@@ -8,7 +8,21 @@
   text boxes and notes, numbered in the order the body first refers to
   them. Comments, unaccepted tracked changes, equations, images and charts
   each leave a hole that names the part and its handle (`[comment c1 by
-  …]`, `[equation eq1]`), and a line at the top lists them with any
-  headers and footers. No two kinds of part or note share a handle prefix.
-  Hidden text, field instructions and a table of contents left out.
+  …]`, `[equation eq1]`), an is_document_part_vocabulary
+  `DocumentPartHandle`, and a line at the top lists them with any headers
+  and footers. Hidden text, field instructions and a table of contents are
+  left out.
+- `WordDocument.part(handle)`: the part the text names by that handle, as
+  an is_document_part_vocabulary `DocumentPart`, read from the same reading
+  so a handle names the same part in both: a comment with its anchored
+  text, thread and time, a tracked change's text, an equation's Office
+  Math, an image's bytes and media type (or where a linked one is), a
+  chart's XML.
+- `DriveFolder`, `GraphId`: one SharePoint or OneDrive folder and the
+  sign-in that reads it; `grantToFetch` is the is_flight_rules grant its
+  two tools need, built from the paths they fetch.
+- `listDocuments` and `readDocument`: is_tool handlers for `list_documents`
+  (a `FolderListing`) and `read_document` (a `DocumentPassage`, its text in
+  a `TextWindow`).
 - `word_text`: prints the text of the `.docx` files named.
+- `listing_rules`: prints the tool and grant one folder's listing needs.
