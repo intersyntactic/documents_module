@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- **Breaking:** depends on is_flight_rules ^0.14.1, is_airlock_api ^0.27.0
+  and is_tool ^0.16.0, which are on is_conversation_vocabulary ^0.3.0.
+  `DriveFolder`'s grants and tools are unchanged, now in those versions'
+  types, and `listing_rules` prints the same output.
+
 ## 0.2.0
 
 - **Breaking:** depends on is_flight_rules ^0.13.0, whose rules are a live
