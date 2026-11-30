@@ -147,10 +147,12 @@ from the same ids, and the tests check that the tool's path is one its grant
 matches.
 
 ```sh
-dart run is_documents_module:listing_rules <drive> <folder> <sign-in>
+dart run is_documents_module:listing_rules <drive> <folder> <sign-in> <row>
 ```
 
-prints the two as the `givenTools` and `fetchesMayReach` of a rules file.
+prints the two for is_flight_rules: `givenTools` for a trajectory's makeup,
+and `rules`, one `MayFetch` row of the live rules table named `<row>` and
+covering any trajectory.
 
 ## Trying it on a file
 

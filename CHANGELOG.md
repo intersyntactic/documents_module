@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+- **Breaking:** depends on is_flight_rules ^0.13.0, whose rules are a live
+  table. `DriveFolder.grantToFetch` and `listingGrant` are the same grants,
+  now 0.13's `GrantToFetch`.
+- **Breaking:** `listing_rules` takes a fourth argument, the row's name, and
+  prints `givenTools` for a trajectory's makeup beside `rules`: one
+  `MayFetch` row for the live rules table, covering any trajectory, in
+  place of `fetchesMayReach`.
+- Depends on is_shapes ^0.6.1, for the row's name.
+
 ## 0.1.0
 
 - `HasText`: a document whose words can be read as one string.

@@ -3,7 +3,7 @@ description: >-
   intersyntactic's documents module: what a document holds, as types, and
   pure-Dart readers that turn a file's bytes into one, starting with a Word
   document's text.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/intersyntactic/documents_module
 
 environment:
@@ -13,8 +13,9 @@ dependencies:
   archive: ^4.6.0
   is_airlock_api: ^0.26.0
   is_document_part_vocabulary: ^0.2.0
-  is_flight_rules: ^0.12.0
+  is_flight_rules: ^0.13.0
   is_outcome_vocabulary: ^0.1.0
+  is_shapes: ^0.6.1
   is_sign_in_vocabulary: ^0.1.0
   is_tool: ^0.15.0
   is_tool_definition_vocabulary: ^0.8.0
