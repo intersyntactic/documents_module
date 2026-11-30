@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- **Breaking:** depends on is_flight_rules ^0.15.0. `DriveFolder`'s grants
+  are unchanged, now in 0.15's types, and `listing_rules` prints the same
+  output.
+
 ## 0.3.0
 
 - **Breaking:** depends on is_flight_rules ^0.14.1, is_airlock_api ^0.27.0
