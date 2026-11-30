@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- **Breaking:** depends on is_airlock_api ^0.28.0 and is_tool ^0.17.0.
+  `DriveFolder`'s grants and tools are unchanged, now in those versions'
+  types, and `listing_rules` prints the same output.
+
 ## 0.4.0
 
 - **Breaking:** depends on is_flight_rules ^0.15.0. `DriveFolder`'s grants
