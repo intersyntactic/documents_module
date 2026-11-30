@@ -165,10 +165,10 @@ packages:
     dependency: "direct main"
     description:
       name: is_airlock_api
-      sha256: fede8ce44dbb61bad265ebd8f80ee12b1c905ebb5495d5582d8658c48625cd5a
+      sha256: "3e17a35fa3673cd9515818f71a0fb289e21acb46ba5608d6fb5187ada761d05d"
       url: "https://pub.dev"
     source: hosted
-    version: "0.26.0"
+    version: "0.27.0"
   is_content_id:
     dependency: transitive
     description:
@@ -181,10 +181,10 @@ packages:
     dependency: "direct dev"
     description:
       name: is_conversation_vocabulary
-      sha256: "776cec3cc71e7a5b330ebb613d402db28dbda54c30617d93f1bcd34d79dfab6b"
+      sha256: f7aea8f81783b0dd3fcd8274d08f171f3799115f820c39f5710d8fb2c7914e79
       url: "https://pub.dev"
     source: hosted
-    version: "0.2.1"
+    version: "0.3.0"
   is_document_part_vocabulary:
     dependency: "direct main"
     description:
@@ -205,10 +205,10 @@ packages:
     dependency: "direct main"
     description:
       name: is_flight_rules
-      sha256: "220a842d509d5e8b78ae37a4004e52ea736f9528649317560daa4391a19068d3"
+      sha256: "25941494127fd4a7c9690337bb0cb3f7d60825229515d145dac6e3a626960b37"
       url: "https://pub.dev"
     source: hosted
-    version: "0.13.0"
+    version: "0.14.1"
   is_model_vocabulary:
     dependency: "direct dev"
     description:
@@ -261,10 +261,10 @@ packages:
     dependency: "direct main"
     description:
       name: is_tool
-      sha256: a353549768749c81a98131e6a5eccd6e59d99612cff9b8252d38b71ed605249d
+      sha256: "64fe9a6bc199f5d1ae789d33f7062cf019509461b8e9d3cb19733ace6e3caa3a"
       url: "https://pub.dev"
     source: hosted
-    version: "0.15.0"
+    version: "0.16.0"
   is_tool_definition_vocabulary:
     dependency: "direct main"
     description:
@@ -285,10 +285,10 @@ packages:
     dependency: "direct main"
     description:
       name: is_web_request_vocabulary
-      sha256: d5604782c15bbfbf647b5deffe8222e8a67b4c05aff1a0799241c7e658f7c0e1
+      sha256: "1ba801121f8a5173508ff97d3a413dbc29c4f8e4597a105548c0fc3fefe7086b"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0"
+    version: "0.1.1"
   lints:
     dependency: "direct dev"
     description:
