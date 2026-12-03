@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+
+- **Breaking:** moves to checked_json 0.5: depends on is_airlock_api
+  ^0.29.0, is_tool ^0.18.0, is_flight_rules ^0.17.0, is_shapes ^0.7.1,
+  is_document_part_vocabulary ^0.3.0 and is_tool_definition_vocabulary
+  ^0.8.1. `DriveFolder`'s grants and tools and `WordDocument` are unchanged,
+  and `listing_rules` prints the same output.
+
 ## 0.6.0
 
 - **Breaking:** depends on is_flight_rules ^0.16.0. `DriveFolder`'s grants

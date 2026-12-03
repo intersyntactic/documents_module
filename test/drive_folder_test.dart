@@ -10,8 +10,8 @@ import 'package:is_model_vocabulary/is_model_vocabulary.dart';
 import 'package:is_outcome_vocabulary/is_outcome_vocabulary.dart';
 import 'package:is_program_request_vocabulary/is_program_request_vocabulary.dart';
 import 'package:is_relative_path_vocabulary/is_relative_path_vocabulary.dart';
-import 'package:is_shapes/is_shapes.dart'
-    show EntryId, PersonAccounts, RuleName;
+import 'package:is_shapes/is_shapes.dart' show PersonAccounts, RuleName;
+import 'package:is_shapes/testing.dart' show fixtureEntryId;
 import 'package:is_tool_definition_vocabulary/is_tool_definition_vocabulary.dart';
 import 'package:is_web_address_vocabulary/is_web_address_vocabulary.dart'
     show PathPrefix;
@@ -28,7 +28,7 @@ import 'word_document_test.dart' show docx, p, r;
 final class _AirlockGranting implements ProposesActions {
   _AirlockGranting(GrantToFetch grant, WebResponse response)
     : _rules = RulesVersion(
-        EntryId.of(Uint8List.fromList([1])),
+        fixtureEntryId('drive folder rules'),
         RulesTable.of(
           startingModel: ModelAndSignIn(
             signIn: ModelSignInName.parse('claude-team')!,
