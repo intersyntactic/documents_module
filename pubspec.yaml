@@ -3,7 +3,7 @@ description: >-
   intersyntactic's documents module: what a document holds, as types, and
   pure-Dart readers that turn a file's bytes into one, starting with a Word
   document's text.
-version: 0.7.0
+version: 0.7.1
 repository: https://github.com/intersyntactic/documents_module
 
 environment:
