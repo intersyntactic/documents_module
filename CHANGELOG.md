@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.1
+
+- A tracked change's time is right in documents saved by newer Word. Word
+  writes `w:date` as the author's local clock time ending in a `Z` it doesn't
+  mean, so an insertion saved at 20:22 in Sydney read as 20:22 UTC, 11 hours
+  off. A tracked change now takes its time from `w16du:dateUtc` when Word
+  gives one, as a comment already did from `w16cex:dateUtc`. Otherwise
+  `w:date`'s trailing `Z` is dropped and the time is a
+  `RecordedTimeWithoutZone`, for comments and changes alike.
+
 ## 0.7.0
 
 - **Breaking:** moves to checked_json 0.5: depends on is_airlock_api

@@ -43,13 +43,13 @@ final class WordPartReader {
       InsertionHandle() => InsertionPart(
         handle: handle,
         author: found.element.wordAttribute('author') ?? '',
-        date: _date(found.element),
+        date: _changeDate(found.element),
         text: _textOf(found.element, 't'),
       ),
       DeletionHandle() => DeletionPart(
         handle: handle,
         author: found.element.wordAttribute('author') ?? '',
-        date: _date(found.element),
+        date: _changeDate(found.element),
         text: _textOf(found.element, 'delText'),
       ),
       EquationHandle() => EquationPart(
@@ -61,10 +61,24 @@ final class WordPartReader {
     };
   }
 
+  /// A tracked change's time: the UTC newer Word gives in `w16du:dateUtc`,
+  /// else its `w:date`.
+  static RecordedTime? _changeDate(XmlElement change) =>
+      _utc(change.attributeNamed('dateUtc')) ?? _date(change);
+
+  /// `w:date`, a clock time in the author's zone. Word ends it in a `Z` it
+  /// doesn't mean, so a trailing `Z` is dropped and the clock kept.
   static RecordedTime? _date(XmlElement e) => switch (e.wordAttribute('date')) {
+    final date? when date.endsWith('Z') => RecordedTime.parse(
+      date.substring(0, date.length - 1),
+    ),
     final date? => RecordedTime.parse(date),
     null => null,
   };
+
+  /// A `dateUtc` attribute's instant, which means its `Z`.
+  static RecordedTime? _utc(String? dateUtc) =>
+      dateUtc == null ? null : RecordedTime.parse(dateUtc);
 
   /// The text of every [local] element inside [e], in order.
   static String _textOf(XmlElement e, String local) => [
@@ -129,7 +143,7 @@ final class WordPartReader {
       'durableId',
       durableId,
     )?.attributeNamed('dateUtc');
-    return dateUtc == null ? null : RecordedTime.parse(dateUtc);
+    return _utc(dateUtc);
   }
 
   /// The handle the text gave the comment whose last paragraph is

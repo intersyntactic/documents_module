@@ -124,6 +124,55 @@ void main() {
     );
   });
 
+  group('times as Mac Word 16.115 writes them, saved at 20:22 in Sydney', () {
+    // Word spells `w:date` as local time with a `Z` it doesn't mean, and
+    // gives the real UTC beside it: `w16du:dateUtc` on a tracked change,
+    // `w16cex:dateUtc` through a comment's durable id.
+    const w16du =
+        'http://schemas.microsoft.com/office/word/2023/wordml/word16du';
+    const local = '2026-12-03T20:22:00Z';
+    const utc = '2026-12-03T09:22:00Z';
+
+    test('a tracked change takes its time from w16du:dateUtc', () {
+      final i1 =
+          WordDocument.read(
+                docx(
+                  p(
+                    '<w:ins xmlns:w16du="$w16du" w:id="1" w:author="Nick" '
+                    'w:date="$local" w16du:dateUtc="$utc">${r('Inserted.')}</w:ins>',
+                  ),
+                ),
+              ).part(_h('i1'))!
+              as InsertionPart;
+      expect(i1.date, isA<RecordedTimeUtc>());
+      expect(i1.date?.toJson(), '2026-12-03T09:22:00.000Z');
+    });
+
+    test("without a UTC time, w:date's Z is dropped and the clock kept", () {
+      final document = WordDocument.read(
+        docx(
+          p(
+            '<w:del w:author="Nick" w:date="$local">'
+            '<w:r><w:delText>gone</w:delText></w:r></w:del>'
+            '<w:r><w:commentReference w:id="0"/></w:r>',
+          ),
+          comments:
+              '<w:comments xmlns:w="$_w">'
+              '<w:comment w:id="0" w:author="Nick" w:date="$local">'
+              '${p(r('Note.'))}</w:comment></w:comments>',
+        ),
+      );
+      for (final handle in ['d1', 'c1']) {
+        final date = switch (document.part(_h(handle))) {
+          DeletionPart(:final date) || CommentPart(:final date) => date,
+          _ => null,
+        };
+        expect(date, isA<RecordedTimeWithoutZone>(), reason: handle);
+        expect(date?.toJson(), '2026-12-03T20:22:00.000', reason: handle);
+      }
+    });
+  });
+
   test('an equation, as its Office Math as stored', () {
     const m = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
     const omml = '<m:oMath xmlns:m="$m"><m:r><m:t>a</m:t></m:r></m:oMath>';
