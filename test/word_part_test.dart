@@ -173,6 +173,55 @@ void main() {
     });
   });
 
+  group('comment_threads.docx, as Mac Word wrote it, saved in Sydney', () {
+    // c2 replies to c1, c3 is resolved. Word wrote every `w:date` as local
+    // time with a false `Z`; each part reads the UTC beside it.
+    final document = WordDocument.read(
+      File('test/fixtures/comment_threads.docx').readAsBytesSync(),
+    );
+    CommentPart comment(String handle) =>
+        document.part(_h(handle))! as CommentPart;
+
+    test('a thread: the reply names the comment it answers', () {
+      final (c1, c2) = (comment('c1'), comment('c2'));
+      expect((c1.text, c1.anchoredText), ('Which patient?', 'patient'));
+      expect((c1.inReplyTo, c1.resolved), (null, false));
+      expect((c2.text, c2.anchoredText), ('Bed 4.', 'patient'));
+      expect((c2.inReplyTo, c2.resolved), (_h('c1'), false));
+    });
+
+    test('a resolved comment is done and answers nothing', () {
+      final c3 = comment('c3');
+      expect((c3.text, c3.anchoredText), ('Admitted where?', 'admitted'));
+      expect((c3.inReplyTo, c3.resolved), (null, true));
+    });
+
+    test('every time is the UTC Word recorded, not its local w:date', () {
+      final dates = {
+        for (final handle in ['c1', 'c2', 'c3', 'd1', 'i1'])
+          handle: switch (document.part(_h(handle))) {
+            CommentPart(:final date) ||
+            DeletionPart(:final date) ||
+            InsertionPart(:final date) => date?.toJson(),
+            _ => null,
+          },
+      };
+      expect(dates, {
+        'c1': '2026-12-05T02:35:00.000Z',
+        'c2': '2026-12-05T03:10:00.000Z',
+        'c3': '2026-12-05T02:35:00.000Z',
+        'd1': '2026-12-05T02:35:00.000Z',
+        'i1': '2026-12-05T02:35:00.000Z',
+      });
+    });
+
+    test('the tracked deletion and insertion, with their text', () {
+      final d1 = document.part(_h('d1'))! as DeletionPart;
+      final i1 = document.part(_h('i1'))! as InsertionPart;
+      expect((d1.text, i1.text), ('on Monday.', ' She recovered.'));
+    });
+  });
+
   test('an equation, as its Office Math as stored', () {
     const m = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
     const omml = '<m:oMath xmlns:m="$m"><m:r><m:t>a</m:t></m:r></m:oMath>';
@@ -249,7 +298,11 @@ void main() {
     expect(document.part(_h('c1')), isNull);
   });
 
-  for (final name in ['case_report.docx', 'probe.docx']) {
+  for (final name in [
+    'case_report.docx',
+    'probe.docx',
+    'comment_threads.docx',
+  ]) {
     test('in $name, every handle the text gives reads back a part of its '
         'kind, and the next one reads back nothing', () {
       final document = WordDocument.read(
