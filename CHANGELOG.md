@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.9.0
+
+Breaking: moves to `is_airlock_api` ^0.31.0, `is_flight_rules` ^0.20.0,
+`is_web_request_vocabulary` ^0.5.0, `is_outcome_vocabulary` ^0.2.0 and
+`is_tool_definition_vocabulary` ^0.10.0, the web_address 0.2 line.
+
+- A fetch's answer is read by its kind. A 2xx gives its body. A redirect
+  the airlock's rules didn't follow fails as "Graph answered 302, a redirect
+  to <site> that was not followed (<why>)", instead of looking like an
+  empty body. A refusal is still "Graph answered 404: itemNotFound".
+- `read_document`'s grant follows no redirect of its own. Graph's
+  `/content` download goes on to the team site or OneDrive through a
+  mission's `followRedirect` row in the rules, which the read then
+  carries. `list_documents` needs no redirect, so `listing_rules` prints
+  the same row as before.
+
 ## 0.8.2
 
 - An image's alt text written over several lines no longer splits its
