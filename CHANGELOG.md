@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+- **Breaking only in what it resolves with:** depends on is_airlock_api
+  ^0.30.0 (was ^0.29.0) and is_tool ^0.19.0 (was ^0.18.0). No type here
+  changed, and `listing_rules` prints the same output.
+
 ## 0.7.1
 
 - A tracked change's time is right in documents saved by newer Word. Word

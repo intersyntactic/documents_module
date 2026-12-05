@@ -165,10 +165,10 @@ packages:
     dependency: "direct main"
     description:
       name: is_airlock_api
-      sha256: "8332b9878920ac075f7eec752dd10ef622316f2dc7718fa9ce115e9a365b0d81"
+      sha256: "11075bda22784357e602cf498e72fb6f82b2acd4bd9c722f6f8d7708bc2c07d1"
       url: "https://pub.dev"
     source: hosted
-    version: "0.29.1"
+    version: "0.30.0"
   is_content_id:
     dependency: transitive
     description:
@@ -261,10 +261,10 @@ packages:
     dependency: "direct main"
     description:
       name: is_tool
-      sha256: "01e2716dfe43b132f2a9e76b94d6663bef36176a7315619cddbb558c6abc3a38"
+      sha256: d46156e894142cb6e4d6616ad0a59f8db770bd2b2a315a2b8d621843979bd7c8
       url: "https://pub.dev"
     source: hosted
-    version: "0.18.0"
+    version: "0.19.0"
   is_tool_definition_vocabulary:
     dependency: "direct main"
     description:
