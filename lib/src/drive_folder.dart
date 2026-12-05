@@ -116,11 +116,14 @@ ToolHandler<(), FolderListing> listDocuments(DriveFolder files) =>
           signIn: files.signIn,
           keep: BodyToKeep.text,
         ),
-        then: (response) => switch (response.body) {
-          TextBody(:final text) => _listing(text),
-          NoBody() => Failed(_refusal(response)),
-          BytesBody() => const Failed('Graph sent bytes for a listing'),
-        },
+        then: (response) => _fromBody(
+          response,
+          (body) => switch (body) {
+            TextBody(:final text) => _listing(text),
+            NoBody() => const Failed('Graph sent a listing with no body'),
+            BytesBody() => const Failed('Graph sent bytes for a listing'),
+          },
+        ),
       ),
     );
 
@@ -152,11 +155,14 @@ ToolHandler<ReadDocumentCall, DocumentPassage> readDocument(
   }
   return Program.fetch.runOrFail(
     WebFetch(_graph, path: path, signIn: files.signIn, keep: BodyToKeep.bytes),
-    then: (response) => switch (response.body) {
-      BytesBody(:final bytes) => _passage(call, bytes),
-      NoBody() => Failed(_refusal(response)),
-      TextBody() => Failed('Graph sent text for ${call.name}, not its bytes'),
-    },
+    then: (response) => _fromBody(
+      response,
+      (body) => switch (body) {
+        BytesBody(:final bytes) => _passage(call, bytes),
+        NoBody() => Failed('Graph sent ${call.name} with no body'),
+        TextBody() => Failed('Graph sent text for ${call.name}, not its bytes'),
+      },
+    ),
   );
 });
 
@@ -168,8 +174,23 @@ Result<DocumentPassage> _passage(ReadDocumentCall call, List<int> bytes) {
   }
 }
 
-/// Why Graph gave no body: its status, and its own words when it gave them.
-String _refusal(WebResponse response) => switch (response.refusedBecause) {
-  final why? => 'Graph answered ${response.status}: $why',
-  null => 'Graph answered ${response.status}, with no body',
+/// What [read] makes of a 2xx answer's body, or why Graph's answer has none:
+/// a redirect the airlock's rules didn't follow, or Graph's refusal in its
+/// own words when it gave them.
+Result<T> _fromBody<T>(
+  WebResponse response,
+  Result<T> Function(ResponseBody body) read,
+) => switch (response) {
+  SuccessfulResponse(:final body) => read(body),
+  RedirectNotFollowedResponse(:final status, :final notFollowed) => Failed(
+    'Graph answered $status, a redirect'
+    '${notFollowed.to == null ? '' : ' to ${notFollowed.to}'} '
+    'that was not followed (${notFollowed.why.name})',
+  ),
+  UnsuccessfulResponse(:final status, refusedBecause: final why?) => Failed(
+    'Graph answered $status: $why',
+  ),
+  UnsuccessfulResponse(:final status) => Failed(
+    'Graph answered $status, with no body',
+  ),
 };
