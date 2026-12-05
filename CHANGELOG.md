@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.2
+
+- An image's alt text written over several lines no longer splits its
+  `[image im1: …]` marker: each run of line breaks, tabs and spaces in it
+  becomes one space. `part` still gives the alt text with its lines as
+  written.
+
 ## 0.8.1
 
 - Pictures Word stores in two other ways now show in the text as
