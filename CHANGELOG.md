@@ -2,7 +2,7 @@
 
 ## 0.9.0
 
-Breaking: moves to `is_airlock_api` ^0.31.0, `is_flight_rules` ^0.20.0,
+Breaking: moves to `is_airlock_api` ^0.31.0, `is_flight_rules` ^0.21.0,
 `is_web_request_vocabulary` ^0.5.0, `is_outcome_vocabulary` ^0.2.0 and
 `is_tool_definition_vocabulary` ^0.10.0, the web_address 0.2 line.
 
