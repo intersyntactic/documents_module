@@ -17,7 +17,7 @@ dependencies:
   is_outcome_vocabulary: ^0.2.0
   is_shapes: ^0.7.1
   is_sign_in_vocabulary: ^0.1.3
-  is_tool: ^0.19.0
+  is_tool: ^0.20.0
   is_tool_definition_vocabulary: ^0.10.0
   is_web_request_vocabulary: ^0.5.0
   path: ^1.9.1
@@ -31,9 +31,3 @@ dev_dependencies:
   is_relative_path_vocabulary: ^0.2.1
   lints: ^6.1.0
   test: ^1.33.0
-
-# TEMPORARY until is_tool publishes on is_airlock_api ^0.31.0.
-dependency_overrides:
-  is_airlock_api: ^0.31.0
-  is_tool_definition_vocabulary: ^0.10.0
-  is_program_request_vocabulary: ^0.3.0

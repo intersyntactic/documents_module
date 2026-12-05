@@ -277,10 +277,10 @@ packages:
     dependency: "direct main"
     description:
       name: is_tool
-      sha256: d46156e894142cb6e4d6616ad0a59f8db770bd2b2a315a2b8d621843979bd7c8
+      sha256: "8d87e82fb0954971fde764c8ed676df1fe8e0dc60e681d14bc2f8439be54aa60"
       url: "https://pub.dev"
     source: hosted
-    version: "0.19.0"
+    version: "0.20.0"
   is_tool_definition_vocabulary:
     dependency: "direct main"
     description:
