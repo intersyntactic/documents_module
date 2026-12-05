@@ -189,6 +189,27 @@ void main() {
       );
     });
 
+    test('alt text over several lines stays on the marker line', () {
+      const wp =
+          'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
+      const a = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+      expect(
+        read(
+          docx(
+            p(
+              '<w:r><w:drawing><wp:inline xmlns:wp="$wp">'
+              '<wp:docPr id="1" name="x" '
+              'descr="Family diagram&#xD;&#xA;&#xA;Three generations,&#x9;two homes"/>'
+              '<a:graphic xmlns:a="$a"><a:graphicData uri="$a/../picture"/></a:graphic>'
+              '</wp:inline></w:drawing></w:r>',
+            ),
+          ),
+        ),
+        '[Also in this document: 1 image.]\n\n'
+        '[image im1: Family diagram Three generations, two homes]',
+      );
+    });
+
     test('headers and footers, listed at the top', () {
       expect(
         read(

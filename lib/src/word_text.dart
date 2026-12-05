@@ -23,6 +23,7 @@ final class _Field {
 }
 
 final _tableOfContents = RegExp(r'^\s*TOC\b');
+final _whitespaceRun = RegExp(r'\s+');
 
 /// The two kinds of note, each with the marker its labels start with.
 enum WordNote {
@@ -413,7 +414,9 @@ final class WordText {
     if (!_visible) return;
     final handle = _next(.image, e);
     words.write(switch (imageLabels(e).altText) {
-      final alt? => '[image $handle: $alt]',
+      // Alt text over several lines would split the marker, so each run of
+      // whitespace becomes one space; part() keeps the lines as written.
+      final alt? => '[image $handle: ${alt.replaceAll(_whitespaceRun, ' ')}]',
       null => '[image $handle]',
     });
   }
