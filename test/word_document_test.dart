@@ -478,6 +478,21 @@ void main() {
       );
       expect(text, contains('[^1]: Kessler K10, administered at intake'));
     });
+
+    test('older_and_grouped_pictures.docx: a VML picture, a picture in a '
+        'group and one on a canvas are each an image, in reading order', () {
+      expect(
+        fixture('older_and_grouped_pictures.docx'),
+        '[Also in this document: 3 images.]\n\n'
+        'Before the pictures.\n\n'
+        '[image im1: A VML dot]\n\n'
+        'Between.\n\n'
+        '[image im2: A dot in a group]\n\n'
+        'Canvas next.\n\n'
+        '[image im3: A dot on a canvas]\n\n'
+        'After the pictures.',
+      );
+    });
   });
 
   test('finds the main part through the relationships, wherever it is', () {

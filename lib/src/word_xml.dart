@@ -16,6 +16,16 @@ const _mathNamespaces = {
   'http://purl.oclc.org/ooxml/officeDocument/math',
 };
 
+/// DrawingML's picture namespace, transitional and strict.
+const _pictureNamespaces = {
+  'http://schemas.openxmlformats.org/drawingml/2006/picture',
+  'http://purl.oclc.org/ooxml/drawingml/picture',
+};
+
+/// VML, the drawing format Word used before DrawingML and still writes for
+/// some pictures and every embedded object's preview.
+const _vml = 'urn:schemas-microsoft-com:vml';
+
 /// The values that turn a toggle property, such as `w:vanish`, off.
 const _off = {'0', 'false', 'off'};
 
@@ -93,6 +103,14 @@ enum WordRole {
   /// An image, a chart or a shape (`w:drawing`).
   drawing,
 
+  /// A picture inside a drawing canvas or group (`pic:pic`). A picture on
+  /// its own is a [drawing].
+  pictureInDrawing,
+
+  /// A picture in VML (`v:imagedata`), inside a `w:pict` or, as an embedded
+  /// object's preview, a `w:object`.
+  vmlPicture,
+
   /// An equation (`m:oMath`).
   equation,
 
@@ -112,6 +130,9 @@ enum WordRole {
         (_markupCompatibility, 'AlternateContent') => alternatives,
         (final space?, 'oMath') when _mathNamespaces.contains(space) =>
           equation,
+        (final space?, 'pic') when _pictureNamespaces.contains(space) =>
+          pictureInDrawing,
+        (_vml, 'imagedata') => vmlPicture,
         _ => other,
       };
     }
@@ -151,6 +172,27 @@ enum WordRole {
       _ => other,
     };
   }
+}
+
+/// An image's alt text and title, each null when empty, from the element
+/// its handle names: a `w:drawing`'s `wp:docPr`, a grouped picture's
+/// `pic:cNvPr`, or the `alt` of the VML shape a `v:imagedata` is in, which
+/// has no title.
+({String? altText, String? title}) imageLabels(XmlElement image) {
+  String? nonEmpty(String? s) =>
+      s == null || s.trim().isEmpty ? null : s.trim();
+  if (WordRole.parse(image) == WordRole.vmlPicture) {
+    return (
+      altText: nonEmpty(image.parentElement?.getAttribute('alt')),
+      title: null,
+    );
+  }
+  final properties =
+      image.descendantNamed('docPr') ?? image.descendantNamed('cNvPr');
+  return (
+    altText: nonEmpty(properties?.getAttribute('descr')),
+    title: nonEmpty(properties?.getAttribute('title')),
+  );
 }
 
 /// A `w:fldChar`'s place in its field: `begin`, then the instruction, then

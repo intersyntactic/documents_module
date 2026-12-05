@@ -223,6 +223,8 @@ final class WordText {
     WordRole.commentReference => const [],
     WordRole.inserted ||
     WordRole.drawing ||
+    WordRole.pictureInDrawing ||
+    WordRole.vmlPicture ||
     WordRole.equation ||
     WordRole.row ||
     WordRole.cell ||
@@ -368,24 +370,18 @@ final class WordText {
       case WordRole.equation:
         if (_visible) words.write('[equation ${_next(.equation, e)}]');
       case WordRole.drawing:
-        final shows = e.descendantNamed('graphicData')?.getAttribute('uri');
-        final alt = e.descendantNamed('docPr')?.getAttribute('descr')?.trim();
-        switch (shows) {
+        switch (e.descendantNamed('graphicData')?.getAttribute('uri')) {
           case final uri? when uri.endsWith('/picture'):
-            if (_visible) {
-              final handle = _next(.image, e);
-              words.write(
-                alt == null || alt.isEmpty
-                    ? '[image $handle]'
-                    : '[image $handle: $alt]',
-              );
-            }
+            _image(e, words);
           case final uri? when uri.endsWith('/chart'):
             if (_visible) words.write('[chart ${_next(.chart, e)}]');
           default:
-            // A shape or text box: read for the words it holds.
+            // A shape, text box, canvas or group: read for the words and
+            // pictures it holds.
             children();
         }
+      case WordRole.pictureInDrawing || WordRole.vmlPicture:
+        _image(e, words);
       case WordRole.fieldCharacter:
         _fieldCharacter(e);
       case WordRole.fieldInstruction:
@@ -411,6 +407,15 @@ final class WordText {
       case WordRole.row || WordRole.cell || WordRole.other:
         children();
     }
+  }
+
+  void _image(XmlElement e, StringBuffer words) {
+    if (!_visible) return;
+    final handle = _next(.image, e);
+    words.write(switch (imageLabels(e).altText) {
+      final alt? => '[image $handle: $alt]',
+      null => '[image $handle]',
+    });
   }
 
   void _fieldCharacter(XmlElement e) {
