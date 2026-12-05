@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.1
+
+- Pictures Word stores in two other ways now show in the text as
+  `[image im1]` and read back with `part`. Before this they were dropped
+  without a mark:
+  - a picture in VML (`w:pict`), Word's older drawing format, which it still
+    writes, and an embedded object's preview picture (`w:object`), usually
+    EMF or WMF. Its alt text is the VML shape's `alt`, and it has no title.
+  - a picture inside a drawing canvas or group, with its own alt text and
+    title from `pic:cNvPr`.
+
 ## 0.8.0
 
 - **Breaking only in what it resolves with:** depends on is_airlock_api

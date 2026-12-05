@@ -193,13 +193,11 @@ final class WordPartReader {
   }
 
   ImagePart? _image(ImageHandle handle, FoundPart found) {
-    final drawing = found.element;
-    final docPr = drawing.descendantNamed('docPr');
-    final altText = _nonEmpty(docPr?.getAttribute('descr'));
-    final title = _nonEmpty(docPr?.getAttribute('title'));
-    final blip = drawing.descendantNamed('blip');
+    final image = found.element;
+    final (:altText, :title) = imageLabels(image);
     final relationships = _parts.package.relationshipsOf(found.source);
-    if (blip?.attributeNamed('embed') case final id?) {
+
+    ImagePart? embedded(String id) {
       final related = relationships[id];
       if (related == null || related.external) return null;
       final bytes = _parts.package.bytes(related.target);
@@ -216,7 +214,8 @@ final class WordPartReader {
         title: title,
       );
     }
-    if (blip?.attributeNamed('link') case final id?) {
+
+    ImagePart? linked(String id) {
       final target = switch (relationships[id]) {
         final related? => Uri.tryParse(related.target),
         null => null,
@@ -229,6 +228,16 @@ final class WordPartReader {
         title: title,
       );
     }
+
+    if (WordRole.parse(image) == WordRole.vmlPicture) {
+      // VML has one `r:id` for both; the relationship says which it is.
+      final id = image.attributeNamed('id');
+      if (id == null) return null;
+      return (relationships[id]?.external ?? false) ? linked(id) : embedded(id);
+    }
+    final blip = image.descendantNamed('blip');
+    if (blip?.attributeNamed('embed') case final id?) return embedded(id);
+    if (blip?.attributeNamed('link') case final id?) return linked(id);
     return null;
   }
 
@@ -243,7 +252,4 @@ final class WordPartReader {
       null => null,
     };
   }
-
-  static String? _nonEmpty(String? s) =>
-      s == null || s.trim().isEmpty ? null : s.trim();
 }

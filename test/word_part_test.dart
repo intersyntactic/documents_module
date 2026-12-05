@@ -276,6 +276,66 @@ void main() {
     });
   });
 
+  group('an image in VML', () {
+    const v = 'urn:schemas-microsoft-com:vml';
+    final emf = [1, 0, 0, 0];
+    String vml(String container, String shape) =>
+        '<w:r><w:$container><v:shape xmlns:v="$v" xmlns:r="$_rel" $shape'
+        '</v:shape></w:$container></w:r>';
+    final document = WordDocument.read(
+      docx(
+        p(
+          '${vml('object', 'alt="Budget sheet"><v:imagedata r:id="o1"/>')}'
+          '${vml('pict', '><v:imagedata r:id="o2"/>')}',
+        ),
+        relationships:
+            '${_rels('o1', '$_rel/image', 'media/image1.emf')}'
+            '${_rels('o2', '$_rel/image', 'https://example.com/logo.png', external: true)}',
+        files: {'word/media/image1.emf': emf},
+        contentTypes: '<Default Extension="emf" ContentType="image/x-emf"/>',
+      ),
+    );
+
+    test('an embedded object is its preview picture, with the shape\'s '
+        'alt text', () {
+      expect(document.text, startsWith('[Also in this document: 2 images.]'));
+      expect(document.text, endsWith('[image im1: Budget sheet][image im2]'));
+      final im1 = document.part(_h('im1'))! as EmbeddedImagePart;
+      expect(im1.bytes, emf);
+      expect(im1.mediaType.toJson(), 'image/x-emf');
+      expect((im1.altText, im1.title), ('Budget sheet', null));
+    });
+
+    test('a relationship outside the package is a linked picture', () {
+      final im2 = document.part(_h('im2'))! as LinkedImagePart;
+      expect(im2.target, Uri.parse('https://example.com/logo.png'));
+    });
+  });
+
+  group('older_and_grouped_pictures.docx, as Mac Word wrote it', () {
+    // im1 is VML, im2 sits in a group and im3 on a canvas, all the same
+    // dot; Word kept a VML copy of the last two in a fallback, unread.
+    final document = WordDocument.read(
+      File('test/fixtures/older_and_grouped_pictures.docx').readAsBytesSync(),
+    );
+
+    test('each reads back its picture\'s bytes and alt text', () {
+      final parts = [
+        for (final handle in ['im1', 'im2', 'im3'])
+          document.part(_h(handle))! as EmbeddedImagePart,
+      ];
+      expect(
+        [for (final part in parts) part.altText],
+        ['A VML dot', 'A dot in a group', 'A dot on a canvas'],
+      );
+      for (final part in parts) {
+        expect(part.mediaType.toJson(), 'image/png');
+        expect(part.bytes, parts.first.bytes);
+      }
+      expect(parts.first.bytes.take(4), [0x89, 0x50, 0x4e, 0x47]);
+    });
+  });
+
   test('a chart, as its part\'s XML', () {
     const chartXml = '<c:chartSpace xmlns:c="$_c"><c:chart/></c:chartSpace>';
     final document = WordDocument.read(
@@ -302,6 +362,7 @@ void main() {
     'case_report.docx',
     'probe.docx',
     'comment_threads.docx',
+    'older_and_grouped_pictures.docx',
   ]) {
     test('in $name, every handle the text gives reads back a part of its '
         'kind, and the next one reads back nothing', () {
