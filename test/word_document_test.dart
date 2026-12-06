@@ -210,6 +210,48 @@ void main() {
       );
     });
 
+    test('a ] or \\ in alt text is escaped, so the marker ends at its own ]', () {
+      const wp =
+          'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
+      const a = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+      expect(
+        read(
+          docx(
+            p(
+              '<w:r><w:drawing><wp:inline xmlns:wp="$wp">'
+              r'<wp:docPr id="1" name="x" descr="Fig [a] growth, C:\data\"/>'
+              '<a:graphic xmlns:a="$a"><a:graphicData uri="$a/../picture"/></a:graphic>'
+              '</wp:inline></w:drawing></w:r>',
+            ),
+          ),
+        ),
+        '[Also in this document: 1 image.]\n\n'
+        r'[image im1: Fig [a\] growth, C:\\data\\]',
+      );
+    });
+
+    test('a ] in an author name is escaped in each marker that names one', () {
+      expect(
+        read(
+          docx(
+            p(
+              '<w:del w:author="Bell [ward]"><w:r><w:delText>x</w:delText></w:r></w:del>'
+              '<w:ins w:author="Bell [ward]">${r('y')}</w:ins>'
+              '<w:r><w:commentReference w:id="4"/></w:r>',
+            ),
+            comments:
+                '<w:comments xmlns:w="$_w">'
+                '<w:comment w:id="4" w:author="Raman ]">${p(r('z'))}</w:comment>'
+                '</w:comments>',
+          ),
+        ),
+        '[Also in this document: 1 comment, 1 tracked insertion, '
+        '1 tracked deletion.]\n\n'
+        r'[deleted d1 by Bell [ward\]][inserted i1 by Bell [ward\]: y]'
+        r'[comment c1 by Raman \]]',
+      );
+    });
+
     test('headers and footers, listed at the top', () {
       expect(
         read(

@@ -25,6 +25,13 @@ final class _Field {
 final _tableOfContents = RegExp(r'^\s*TOC\b');
 final _whitespaceRun = RegExp(r'\s+');
 
+/// [text] as it sits inside a marker: on one line, with `\` and `]` escaped
+/// so the marker ends at its first unescaped `]`.
+String _inMarker(String text) => text
+    .replaceAll(_whitespaceRun, ' ')
+    .replaceAll(r'\', r'\\')
+    .replaceAll(']', r'\]');
+
 /// The two kinds of note, each with the marker its labels start with.
 enum WordNote {
   footnote(''),
@@ -63,7 +70,9 @@ enum WordPart {
 /// A part whose content is not words, or not yet settled, leaves a hole
 /// that names it and its handle: `[comment c1 by Priya Raman]`,
 /// `[deleted d1 by Marcus Bell]`, `[inserted i1 by Marcus Bell: approved]`,
-/// `[equation eq1]`, `[image im1: <alt text>]`, `[chart ch1]`.
+/// `[equation eq1]`, `[image im1: <alt text>]`, `[chart ch1]`. An author
+/// name or alt text in a marker is on one line, with `\` and `]` escaped as
+/// `\\` and `\]`.
 ///
 /// Left out: hidden text, field instructions, a table of contents,
 /// formatting, and the second copy of anything Word stores twice.
@@ -138,7 +147,7 @@ final class WordText {
   Map<DocumentPartHandle, FoundPart> get found => Map.unmodifiable(_found);
 
   static String _by(String? author) =>
-      author == null || author.isEmpty ? '' : ' by $author';
+      author == null || author.isEmpty ? '' : ' by ${_inMarker(author)}';
 
   /// Each note's number, by its `w:id`, given in the order the body first
   /// refers to it, as Word numbers them.
@@ -414,9 +423,8 @@ final class WordText {
     if (!_visible) return;
     final handle = _next(.image, e);
     words.write(switch (imageLabels(e).altText) {
-      // Alt text over several lines would split the marker, so each run of
-      // whitespace becomes one space; part() keeps the lines as written.
-      final alt? => '[image $handle: ${alt.replaceAll(_whitespaceRun, ' ')}]',
+      // part() keeps the alt text as written.
+      final alt? => '[image $handle: ${_inMarker(alt)}]',
       null => '[image $handle]',
     });
   }
