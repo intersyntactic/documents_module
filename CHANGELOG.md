@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1
+
+- A `]` or `\` in an image's alt text or an author's name is escaped as
+  `\]` or `\\`, so `[image im1: Fig [a\] growth]` ends at its own `]`. The
+  author name is also put on one line, as the alt text already was.
+
 ## 0.9.0
 
 Breaking: moves to `is_airlock_api` ^0.31.0, `is_flight_rules` ^0.21.0,
