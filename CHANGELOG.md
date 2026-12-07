@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0
+
+Breaking: depends on `is_document_part_vocabulary` ^0.4.0, which is on
+`checked_json` ^0.6.0. `WordDocument.part` takes and returns that
+vocabulary's types, so a package still on its 0.3 can't use this version.
+Nothing else changed.
+
 ## 0.10.0
 
 Breaking: the tools that read a folder through Microsoft Graph are gone
