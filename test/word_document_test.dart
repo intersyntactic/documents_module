@@ -252,6 +252,22 @@ void main() {
       );
     });
 
+    test('a ] or \\ in inserted text is escaped; a marker inside keeps its ]', () {
+      expect(
+        read(
+          docx(
+            p(
+              '<w:ins w:author="Bell">${r(r'see [1] at C:\x')}'
+              '<w:del w:author="Bell"><w:r><w:delText>y</w:delText></w:r></w:del>'
+              '</w:ins>',
+            ),
+          ),
+        ),
+        '[Also in this document: 1 tracked insertion, 1 tracked deletion.]\n\n'
+        r'[inserted i1 by Bell: see [1\] at C:\\x[deleted d1 by Bell]]',
+      );
+    });
+
     test('headers and footers, listed at the top', () {
       expect(
         read(
