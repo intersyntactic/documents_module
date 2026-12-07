@@ -90,69 +90,17 @@ refused, so a small file can't unzip into gigabytes.
 `.docx`: not a zip, a password-protected document or an old binary `.doc`
 (both start the same way), or a zip with no document body.
 
-## Tools over a folder's files
+## Reading a long text in windows
 
-`listDocuments(files)` and `readDocument(files, byDefault:, atMost:)` are
-the two tools, each an is_tool `ToolHandler`. `files` is a `DriveFolder`:
-one folder in a SharePoint or OneDrive drive, its drive and item ids
-(`GraphId`s) as configured, and the sign-in that reads it, such as an app
-granted that folder through Sites.Selected. Each call is one `Program.fetch`, a
-GET to `graph.microsoft.com` with no body: the listing kept as text, the
-file, addressed by its name in the folder, kept as bytes. A response with
-any other body, or none, is an error saying what Graph answered, never an
-empty document. A name that is not a `.docx` is refused before anything is
-fetched.
+`TextWindow.of(whole, offset:, maxChars:)` is part of a text, so a tool can
+hand a model a long document a piece at a time. A window that stops short of
+the end is cut after a line break when there is one in its second half, and
+never between the two halves of a surrogate pair. Offsets count UTF-16 code
+units, as a Dart `String` does, so an offset the model is told is one it can
+pass back unchanged.
 
-`files.grantToFetch` is the is_flight_rules `GrantToFetch` both tools need:
-the folder's listing, which must carry a `$select` of only the fields the
-model is shown (without one, Graph adds a no-sign-in `downloadUrl` to every
-file), and a file in it by name,
-`…/items/{folder}:/{name}:/content`, going as the sign-in. It is built from
-the same paths the tools fetch, so it can't drift from them. It is for
-whoever writes the rules, at configuration time, for a person to approve; a
-running tool proposes requests and never grants them.
-
-What the model is given:
-
-- `listDocumentsSpec` (`list_documents`, no input): a `FolderListing`, read
-  from a Graph `children` page with `FolderListing.fromGraph`, newest
-  first, each item's name, size and when it changed, and whether Graph has
-  more than one page.
-- `readDocumentSpec(byDefault:, atMost:)` (`read_document {name, offset?,
-  maxChars?}`): a `DocumentPassage`, made with `DocumentPassage.read(call,
-  bytes)`. `maxChars` is 20,000 unasked and 100,000 at most, both shown
-  to the model in the schema; a host can pass its own. The text comes
-  back in a `TextWindow`, cut after a line break when there is one in the
-  window's second half, ending with a line saying which characters it is,
-  how far through the document that is, and the offset to read on from.
-  The tool's description asks the model to tell the user how far it read
-  when it answers from only part of a document. It also names what reading
-  leaves out (images, charts, equations, comments, headers and footers),
-  so the model can say an answer may depend on them rather than say they
-  aren't there.
-
-A name is a `DocumentName`: a file in the folder, never a path. The same
-call on the same bytes always gives the same text, since the loop replays a
-tool's result from the logbook.
-
-## The listing as a tool sent as data
-
-`files.listingTool` is `list_documents` as an is_tool_definition_vocabulary `OneActionTool`,
-stage 1 of tools as data: no input, and one `Fetch` of the folder's listing
-as the sign-in, whose JSON the model reads as Graph sent it. Its description
-says it returns the first page only, and that `@odata.nextLink` in the
-result means the folder holds more. `files.listingGrant` is the grant it
-needs and nothing more: the listing, and no file in the folder. Both come
-from the same ids, and the tests check that the tool's path is one its grant
-matches.
-
-```sh
-dart run is_documents_module:listing_rules <drive> <folder> <sign-in> <row>
-```
-
-prints the two for is_flight_rules: `givenTools` for a trajectory's makeup,
-and `rules`, one `MayFetch` row of the live rules table named `<row>` and
-covering any trajectory.
+The tools that read a SharePoint or OneDrive folder through Microsoft Graph
+are in [is_share_point_module](https://github.com/intersyntactic/share_point_module).
 
 ## Trying it on a file
 

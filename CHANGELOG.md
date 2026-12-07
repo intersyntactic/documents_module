@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.10.0
+
+Breaking: the tools that read a folder through Microsoft Graph are gone
+from this package; they are in `is_share_point_module`. Removed:
+`DriveFolder`, `GraphId`, `FolderListing`, `DocumentName`,
+`DocumentPassage`, `listDocuments`, `readDocument` and their specs, and the
+`listing_rules` executable. What's left depends only on `archive`, `path`,
+`xml` and `is_document_part_vocabulary`, so it no longer moves with the
+airlock, is_tool or is_flight_rules.
+
+- A `]` or `\` in a tracked insertion's text is escaped as `\]` or `\\`, so
+  `[inserted i1 by Bell: see [1\] here]` ends at its own `]`. A marker
+  inside an insertion, such as `[deleted d1 by Bell]`, keeps its own `]`.
+
 ## 0.9.1
 
 - A `]` or `\` in an image's alt text or an author's name is escaped as

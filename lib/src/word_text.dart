@@ -25,12 +25,13 @@ final class _Field {
 final _tableOfContents = RegExp(r'^\s*TOC\b');
 final _whitespaceRun = RegExp(r'\s+');
 
-/// [text] as it sits inside a marker: on one line, with `\` and `]` escaped
-/// so the marker ends at its first unescaped `]`.
-String _inMarker(String text) => text
-    .replaceAll(_whitespaceRun, ' ')
-    .replaceAll(r'\', r'\\')
-    .replaceAll(']', r'\]');
+/// [text] with `\` and `]` escaped, so a marker around it ends at its first
+/// unescaped `]`.
+String _escaped(String text) =>
+    text.replaceAll(r'\', r'\\').replaceAll(']', r'\]');
+
+/// [text] as it sits inside a marker: on one line, and [_escaped].
+String _inMarker(String text) => _escaped(text.replaceAll(_whitespaceRun, ' '));
 
 /// The two kinds of note, each with the marker its labels start with.
 enum WordNote {
@@ -72,7 +73,8 @@ enum WordPart {
 /// `[deleted d1 by Marcus Bell]`, `[inserted i1 by Marcus Bell: approved]`,
 /// `[equation eq1]`, `[image im1: <alt text>]`, `[chart ch1]`. An author
 /// name or alt text in a marker is on one line, with `\` and `]` escaped as
-/// `\\` and `\]`.
+/// `\\` and `\]`. Inserted text has them escaped too; a marker inside an
+/// insertion keeps its own `]`.
 ///
 /// Left out: hidden text, field instructions, a table of contents,
 /// formatting, and the second copy of anything Word stores twice.
@@ -332,11 +334,17 @@ final class WordText {
   }
 
   /// Writes what [e] shows to [words]; paragraphs inside it, in a text box,
-  /// go to [inside], to follow the paragraph they sit in.
-  void _inline(XmlElement e, StringBuffer words, List<_Block> inside) {
+  /// go to [inside], to follow the paragraph they sit in. Inside a tracked
+  /// insertion's marker, [inMarker] is true and text is [_escaped].
+  void _inline(
+    XmlElement e,
+    StringBuffer words,
+    List<_Block> inside, {
+    bool inMarker = false,
+  }) {
     void children() {
       for (final child in e.childElements) {
-        _inline(child, words, inside);
+        _inline(child, words, inside, inMarker: inMarker);
       }
     }
 
@@ -348,7 +356,9 @@ final class WordText {
             (properties?.wordChild('webHidden')?.isOn ?? false);
         if (!hidden) children();
       case WordRole.text:
-        if (_visible) words.write(e.innerText);
+        if (_visible) {
+          words.write(inMarker ? _escaped(e.innerText) : e.innerText);
+        }
       case WordRole.tab:
         if (_visible) words.write('\t');
       case WordRole.lineBreak:
@@ -358,7 +368,7 @@ final class WordText {
       case WordRole.inserted:
         final inserted = StringBuffer();
         for (final child in e.childElements) {
-          _inline(child, inserted, inside);
+          _inline(child, inserted, inside, inMarker: true);
         }
         if (inserted.isNotEmpty) {
           final handle = _next(.insertion, e);
@@ -410,7 +420,7 @@ final class WordText {
         inside.addAll(_table(e));
       case WordRole.alternatives:
         if (e.childElements.firstOrNull case final first?) {
-          _inline(first, words, inside);
+          _inline(first, words, inside, inMarker: inMarker);
         }
       case WordRole.properties || WordRole.removed:
         break;
