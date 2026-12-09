@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0
+
+Breaking: depends on `is_document_part_vocabulary` ^0.5.0, whose
+`DocumentPart.fromJson` accepts exactly the fields each case reads and
+throws checked_json's `JsonFieldException`, which is still a
+`FormatException`. Nothing here decodes a `DocumentPart`, so reading a
+Word document is unchanged.
+
 ## 0.11.0
 
 Breaking: depends on `is_document_part_vocabulary` ^0.4.0, which is on
